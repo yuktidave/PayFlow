@@ -75,6 +75,40 @@ The application follows a layered architecture. Controllers handle HTTP requests
 
 ---
 
+## Application Screenshots
+
+### 1. Dashboard
+
+The dashboard provides an overview of revenue, payment statistics, recent transactions and payment trends.
+
+![PayFlow Dashboard](screenshots/dashboard.png)
+
+### 2. Customer Management
+
+Manage customer records, search customers and view individual customer details and order history.
+
+![Customer Management](screenshots/customers.png)
+
+### 3. Order Management
+
+Create and manage customer orders, monitor payment status and initiate payment simulations.
+
+![Order Management](screenshots/orders.png)
+
+### 4. Transaction History
+
+View transaction records, track payment outcomes and inspect individual transaction details.
+
+![Transaction History](screenshots/transactions.png)
+
+### 5. Payment Reconciliation
+
+Identify matched payments, unmatched transactions, duplicate payments and amount discrepancies.
+
+![Payment Reconciliation](screenshots/reconciliation.png)
+
+---
+
 ## Project Structure
 
 ```text
@@ -111,7 +145,11 @@ PayFlow/
 │   └── DATABASE.md
 │
 ├── screenshots/
-│   └── dashboard.png
+│   ├── dashboard.png
+│   ├── customers.png
+│   ├── orders.png
+│   ├── transactions.png
+│   └── reconciliation.png
 │
 ├── PayFlow.slnx
 └── README.md
