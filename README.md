@@ -1,126 +1,243 @@
 # PayFlow
 
-**Smart payment tracking and reconciliation for small businesses.**
+### Smart Payment Tracking & Reconciliation Platform
 
-PayFlow lets a business owner manage customers and orders, simulate customer payments, track every transaction, and reconcile payments against orders to spot unmatched, duplicate and mismatched amounts.
+A full-stack payment tracking and reconciliation platform designed for small businesses.
 
-> PayFlow is an educational simulation. It does not process real money, connect to banks or store card details.
+![PayFlow Dashboard](screenshots/dashboard.png)
+
+PayFlow enables business owners to manage customers and orders, simulate customer payments, track transactions, and reconcile payments against orders. It identifies unmatched transactions, duplicate payments, and amount discrepancies through a rule-based reconciliation engine.
+
+> **Note:** PayFlow is an educational simulation. It does not process real money, connect to banks, or store card details.
+
+---
 
 ## Features
 
-| Area | What it does |
+| Area | Features |
 |---|---|
-| Authentication | Registration, login, PBKDF2 password hashing, JWT, protected routes, sign out |
-| Dashboard | Totals by status, successful revenue, recent transactions, revenue chart, status distribution. All values come from SQL Server through the API |
-| Customers | Create, edit, search, paginate, view history, delete only when the customer has no orders or transactions |
-| Orders | Generated order numbers (`ORD-yyyyMMdd-0001`), search and status filter, pay or cancel |
-| Payment simulation | Pay an order or record an incoming payment with no order; choose success, failed, pending or random; unique `TXN-` reference; blocks paying a paid, cancelled or pending order |
-| Transactions | Search by ID, reference, order or customer; filter by status and date; detail page; settle pending payments |
-| Reconciliation | Classifies every successful payment as Matched, Amount mismatch, Unmatched or Duplicate; sign-off to Reconciled; failed and pending payments are rejected; double reconciliation is blocked |
+| Authentication | User registration, login, JWT authentication, PBKDF2 password hashing, protected routes and sign out |
+| Dashboard | Revenue overview, transaction statistics, recent transactions, revenue chart and payment status distribution |
+| Customers | Create, edit, search, paginate, view customer history and delete eligible customers |
+| Orders | Create orders, generate unique order numbers, search, filter by status, pay or cancel orders |
+| Payment Simulation | Simulate successful, failed, pending or random payment outcomes with unique transaction references |
+| Transactions | Transaction history, search, status and date filters, transaction details and pending payment settlement |
+| Reconciliation | Identify matched, unmatched, duplicate and amount-mismatched payments; reconcile eligible transactions and prevent double reconciliation |
 
-## Tech stack
+---
 
-Angular 19 (standalone components, TypeScript, Chart.js) , ASP.NET Core Web API (C#, .NET 10), Entity Framework Core 10 (Code First migrations, LINQ), SQL Server, JWT, Swagger, xUnit.
+## Tech Stack
 
-## Prerequisites
+**Frontend**
+- Angular 19
+- TypeScript
+- Chart.js
+- HTML and CSS
 
-- .NET SDK 10 (see "Other .NET versions" below)
-- Node.js 20 or newer and npm
-- SQL Server: LocalDB (Windows, installed with Visual Studio), SQL Server Express/Developer, or Docker (`docker compose up -d`)
+**Backend**
+- C#
+- ASP.NET Core Web API
+- .NET 10
+- Entity Framework Core 10
+- LINQ
+- JWT Authentication
 
-## Quick start
+**Database**
+- SQLite (default local development database)
+- SQL Server (optional provider)
 
-```powershell
-# 1. One-time setup: installs dotnet-ef, builds, creates the migration, runs tests, installs npm packages
-./scripts/setup.ps1          # macOS/Linux: ./scripts/setup.sh
+**Testing and Development**
+- xUnit
+- Swagger / OpenAPI
+- Git and GitHub
 
-# 2. Run the API (creates the database, applies migrations, seeds demo data)
-dotnet run --project src/PayFlow.Api
-#    Swagger UI: http://localhost:5080/swagger
+---
 
-# 3. Run the frontend in a second terminal
-cd payflow-client
-npm start
-#    App: http://localhost:4200
+## Architecture
+
+```text
+Angular 19 Frontend
+        |
+        | HTTP Requests / REST API
+        |
+ASP.NET Core Web API
+        |
+        | Controllers
+        |
+Application Services
+        |
+        | Entity Framework Core
+        |
+SQLite / SQL Server
 ```
 
-**Demo login:** `demo@payflow.test` / `Demo@1234`
+The application follows a layered architecture. Controllers handle HTTP requests, services contain business logic, and Entity Framework Core manages database operations.
 
-### Manual setup (what the script does)
+---
 
-```bash
-dotnet tool install --global dotnet-ef
-dotnet new sln -n PayFlow
-dotnet sln add src/PayFlow.Api tests/PayFlow.Tests
-dotnet ef migrations add InitialCreate --project src/PayFlow.Api
-dotnet test
-cd payflow-client && npm install
-```
+## Project Structure
 
-The API applies migrations and seeds demo data on startup, so there is no separate `database update` step.
-
-### Database connection
-
-`src/PayFlow.Api/appsettings.json` defaults to LocalDB:
-
-```
-Server=(localdb)\MSSQLLocalDB;Database=PayFlowDb;Trusted_Connection=True;TrustServerCertificate=True
-```
-
-For Docker or another server, override it without editing the file:
-
-```bash
-dotnet user-secrets init --project src/PayFlow.Api
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=PayFlowDb;User Id=sa;Password=PayFlow_Dev#2026;TrustServerCertificate=True" --project src/PayFlow.Api
-```
-
-### Other .NET versions
-
-The projects target `net10.0`. For .NET 8 or 9, change `TargetFramework` in both `.csproj` files and set the `Microsoft.EntityFrameworkCore.*` and `JwtBearer` package versions to the matching `8.0.x` or `9.0.x`.
-
-## Project structure
-
-```
+```text
 PayFlow/
-├── src/PayFlow.Api/            ASP.NET Core Web API
-│   ├── Controllers/            HTTP endpoints (thin)
-│   ├── Services/               Business rules
-│   ├── Entities/               Database tables as C# classes
-│   ├── DTOs/                   Request and response shapes
-│   ├── Data/                   DbContext, seeder, migrations
-│   ├── Middleware/             Global exception handling
-│   ├── Security/               Password hashing
-│   └── Program.cs              Wiring: DI, JWT, CORS, Swagger
-├── tests/PayFlow.Tests/        xUnit tests for payments, reconciliation, auth
-├── payflow-client/             Angular application
-│   └── src/app/
-│       ├── core/               Models, API services, auth, interceptor, guards
-│       ├── shared/             Badge, modal, pagination, transaction table
-│       ├── layout/             Sidebar shell
-│       └── features/           One folder per page group
-└── docs/                       Architecture, database and API documentation
+│
+├── src/
+│   └── PayFlow.Api/
+│       ├── Controllers/
+│       ├── Services/
+│       ├── Entities/
+│       ├── DTOs/
+│       ├── Data/
+│       ├── Enums/
+│       ├── Middleware/
+│       ├── Security/
+│       ├── Migrations/
+│       ├── Program.cs
+│       └── appsettings.json
+│
+├── payflow-client/
+│   └── src/
+│       └── app/
+│           ├── core/
+│           ├── features/
+│           ├── layout/
+│           └── shared/
+│
+├── tests/
+│   └── PayFlow.Tests/
+│
+├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   └── DATABASE.md
+│
+├── screenshots/
+│   └── dashboard.png
+│
+├── PayFlow.slnx
+└── README.md
 ```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- .NET SDK 10
+- Node.js and npm
+- Visual Studio Code or Visual Studio
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/yuktidave/PayFlow.git
+cd PayFlow
+```
+
+### 2. Run the backend
+
+```bash
+dotnet restore PayFlow.slnx
+dotnet run --project src/PayFlow.Api
+```
+
+The API runs at:
+
+`http://localhost:5080`
+
+Swagger documentation:
+
+`http://localhost:5080/swagger`
+
+The application applies database migrations and seeds demo data on startup.
+
+### 3. Run the frontend
+
+Open a second terminal:
+
+```bash
+cd payflow-client
+npm install
+npm start
+```
+
+Open the application:
+
+`http://localhost:4200`
+
+### Database Configuration
+
+SQLite is the default database for local development.
+
+The default connection string is:
+
+```text
+Data Source=payflow.db
+```
+
+The application also supports SQL Server through its database provider configuration. Update the provider and connection string in your local configuration when using SQL Server.
+
+---
+
+## Testing
+
+PayFlow includes automated backend unit tests using xUnit.
+
+Run backend tests:
+
+```bash
+dotnet test PayFlow.slnx
+```
+
+Build the Angular frontend:
+
+```bash
+cd payflow-client
+npm run build
+```
+
+The backend test suite covers authentication, password hashing, payment outcomes, duplicate payment prevention and reconciliation rules.
+
+**Test status:** 33 backend tests passed during local verification.
+
+---
+
+## Key Engineering Concepts
+
+- RESTful API design
+- Layered application architecture
+- Dependency injection
+- Entity Framework Core and Code First migrations
+- LINQ queries and aggregations
+- JWT-based authentication
+- Password hashing
+- Payment state management
+- Rule-based transaction reconciliation
+- Automated unit testing
+
+---
+
+## Limitations and Future Improvements
+
+- Payments are simulated; no real money is transferred.
+- No external payment gateway or banking integration.
+- SQLite is used as the default local database.
+- Future improvements could include real payment gateway integration, role-based access control, enhanced reporting and deployment to a cloud environment.
+
+---
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Database schema](docs/DATABASE.md)
-- [API reference](docs/API.md)
+- [Database Schema](docs/DATABASE.md)
+- [API Reference](docs/API.md)
 
-## Testing
+---
 
-```bash
-dotnet test                         # backend unit tests
-cd payflow-client && npm run build  # frontend type-check and production build
-```
+## Author
 
-Backend tests use the EF Core in-memory provider and cover payment outcomes, duplicate payment prevention, every reconciliation status, the rule that failed and pending payments cannot be reconciled, double reconciliation, password hashing and authentication.
+**Yukti Dave**
 
-## Resume description
+[GitHub Repository](https://github.com/yuktidave/PayFlow)
 
-**PayFlow, Payment Tracking and Reconciliation Platform** (C#, ASP.NET Core, EF Core, SQL Server, Angular, TypeScript)
-Built a full-stack payment simulation platform with JWT authentication, a layered REST API and a rule-based reconciliation engine that matches payments to orders and flags unmatched, duplicate and mismatched transactions. Designed a relational SQL Server schema with Code First migrations, wrote LINQ aggregations for a revenue dashboard, and covered the payment and reconciliation logic with xUnit tests.
-
-## Screenshots
-
-Add screenshots of the dashboard, payment simulation and reconciliation pages to `docs/screenshots/` and link them here after running the app.
+Built as a full-stack software engineering portfolio project to explore payment processing workflows, transaction management and financial reconciliation systems.
