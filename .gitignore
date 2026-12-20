@@ -1,0 +1,28 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+out-tsc/
+
+# Misc
+.idea/
+.vscode/
+*.log
+.DS_Store
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
+
+# Environment files
+.env
+.env.*
+src/PayFlow.Api/appsettings.Development.json

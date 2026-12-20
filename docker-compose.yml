@@ -1,0 +1,16 @@
+# Optional: SQL Server for macOS/Linux (Windows users can use LocalDB instead).
+# Start with:  docker compose up -d
+# Then use this connection string (e.g. via `dotnet user-secrets` or appsettings.Development.json):
+#   Server=localhost,1433;Database=PayFlowDb;User Id=sa;Password=PayFlow_Dev#2026;TrustServerCertificate=True
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "PayFlow_Dev#2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - payflow-sql:/var/opt/mssql
+volumes:
+  payflow-sql:
